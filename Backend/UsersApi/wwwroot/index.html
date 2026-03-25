@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:      #1a1a2e;
+      --ink-2:    #3d3d5c;
+      --muted:    #8888aa;
+      --line:     #e4e4f0;
+      --bg:       #f7f7fb;
+      --surface:  #ffffff;
+      --accent:   #5b4bdb;
+      --accent-h: #7363e8;
+      --green:    #22c87a;
+      --red:      #f05050;
+      --radius:   14px;
+      --shadow:   0 4px 24px rgba(91,75,219,.10);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 0 0 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 68px;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 12px rgba(0,0,0,.04);
+    }
+
+    .logo-mark {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+    .logo-mark svg { color: #fff; }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--ink);
+      letter-spacing: -.3px;
+    }
+
+    .badge {
+      margin-left: auto;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 880px;
+      margin: 48px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 22px 26px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      letter-spacing: -.2px;
+    }
+
+    .card-header .count {
+      margin-left: auto;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: .75rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    /* ── User List ── */
+    #user-list {
+      list-style: none;
+      min-height: 120px;
+    }
+
+    .user-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 26px;
+      border-bottom: 1px solid var(--line);
+      animation: slideIn .25s ease both;
+    }
+
+    .user-item:last-child { border-bottom: none; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-h));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 600;
+      font-size: .95rem;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name {
+      font-weight: 500;
+      font-size: .95rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-email {
+      font-size: .8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-date {
+      font-size: .72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* empty / loading */
+    .state-msg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 52px 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+    .state-msg svg { opacity: .4; }
+
+    /* ── Form ── */
+    .form-body { padding: 22px 26px 26px; }
+
+    .field + .field { margin-top: 16px; }
+
+    label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+      letter-spacing: .2px;
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: .9rem;
+      color: var(--ink);
+      background: var(--bg);
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(91,75,219,.12);
+      background: #fff;
+    }
+    input.error { border-color: var(--red); }
+
+    .field-err {
+      font-size: .75rem;
+      color: var(--red);
+      margin-top: 4px;
+      display: none;
+    }
+    .field-err.show { display: block; }
+
+    button[type="submit"] {
+      margin-top: 22px;
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, transform .1s, box-shadow .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button[type="submit"]:hover  { background: var(--accent-h); box-shadow: 0 4px 14px rgba(91,75,219,.3); }
+    button[type="submit"]:active { transform: scale(.98); }
+    button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 40px;
+      font-size: .85rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 100;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    #toast.success { background: #1c4a34; }
+    #toast.error   { background: #4a1c1c; }
+
+    /* spinner */
+    .spin {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m4-4a4 4 0 100-8 4 4 0 000 8z"/>
+    </svg>
+  </div>
+  <h1>Users Management</h1>
+  <span class="badge">.NET Core + SQLite</span>
+</header>
+
+<main>
+  <!-- User List -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m4-4a4 4 0 100-8 4 4 0 000 8z"/>
+      </svg>
+      <h2>All Users</h2>
+      <span class="count" id="user-count">0 users</span>
+    </div>
+    <ul id="user-list">
+      <li class="state-msg" id="list-placeholder">
+        <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+        </svg>
+        Loading users…
+      </li>
+    </ul>
+  </div>
+
+  <!-- Add User Form -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+      <h2>Add User</h2>
+    </div>
+    <div class="form-body">
+      <form id="add-form" novalidate>
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="e.g. John Doe" autocomplete="off" />
+          <div class="field-err" id="name-err">Name is required.</div>
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="e.g. john@email.com" autocomplete="off" />
+          <div class="field-err" id="email-err">Enter a valid email.</div>
+        </div>
+        <button type="submit" id="submit-btn">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          Add User
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+  // ── Config ────────────────────────────────────────────────────────────────
+  // The frontend is served by the same .NET host, so we use a relative URL.
+  // If you open index.html directly from disk, change this to your API URL.
+  const API = '/users';
+
+  // ── DOM refs ──────────────────────────────────────────────────────────────
+  const list        = document.getElementById('user-list');
+  const placeholder = document.getElementById('list-placeholder');
+  const countBadge  = document.getElementById('user-count');
+  const form        = document.getElementById('add-form');
+  const nameInput   = document.getElementById('name');
+  const emailInput  = document.getElementById('email');
+  const nameErr     = document.getElementById('name-err');
+  const emailErr    = document.getElementById('email-err');
+  const submitBtn   = document.getElementById('submit-btn');
+  const toast       = document.getElementById('toast');
+
+  let toastTimer;
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  function showToast(msg, type = 'success') {
+    clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.className = `show ${type}`;
+    toastTimer = setTimeout(() => { toast.className = ''; }, 3200);
+  }
+
+  // ── Avatar initials ───────────────────────────────────────────────────────
+  function initials(name) {
+    return name.trim().split(/\s+/).map(w => w[0].toUpperCase()).slice(0, 2).join('');
+  }
+
+  // ── Render user row ───────────────────────────────────────────────────────
+  function renderUser(user) {
+    const li = document.createElement('li');
+    li.className = 'user-item';
+    const date = new Date(user.createdAt);
+    const dateStr = date.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    li.innerHTML = `
+      <div class="avatar">${initials(user.name)}</div>
+      <div class="user-info">
+        <div class="user-name">${esc(user.name)}</div>
+        <div class="user-email">${esc(user.email)}</div>
+      </div>
+      <span class="user-date">${dateStr}</span>
+    `;
+    return li;
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Load users ────────────────────────────────────────────────────────────
+  async function loadUsers() {
+    placeholder.style.display = 'flex';
+    placeholder.innerHTML = `
+      <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4">
+        <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+      </svg>Loading users…`;
+
+    try {
+      const res = await fetch(API);
+      if (!res.ok) throw new Error('Server error');
+      const users = await res.json();
+
+      list.innerHTML = '';
+      countBadge.textContent = `${users.length} user${users.length !== 1 ? 's' : ''}`;
+
+      if (users.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'state-msg';
+        li.innerHTML = `
+          <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m4-4a4 4 0 100-8 4 4 0 000 8z"/>
+          </svg>No users yet. Add your first one →`;
+        list.appendChild(li);
+      } else {
+        users.forEach(u => list.appendChild(renderUser(u)));
+      }
+    } catch (err) {
+      list.innerHTML = '';
+      const li = document.createElement('li');
+      li.className = 'state-msg';
+      li.style.color = 'var(--red)';
+      li.textContent = '⚠ Could not load users. Is the API running?';
+      list.appendChild(li);
+      countBadge.textContent = '—';
+    }
+  }
+
+  // ── Validation ────────────────────────────────────────────────────────────
+  function validate() {
+    let ok = true;
+    if (!nameInput.value.trim()) {
+      nameInput.classList.add('error'); nameErr.classList.add('show');
+      nameErr.textContent = 'Name is required.'; ok = false;
+    }
+    if (!emailInput.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
+      emailInput.classList.add('error'); emailErr.classList.add('show');
+      emailErr.textContent = 'Enter a valid email address.'; ok = false;
+    }
+    return ok;
+  }
+
+  function clearErrors() {
+    [nameInput, emailInput].forEach(el => el.classList.remove('error'));
+    [nameErr, emailErr].forEach(el => el.classList.remove('show'));
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────────────────
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    if (!validate()) return;
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<div class="spin"></div> Adding…';
+
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: nameInput.value.trim(),
+          email: emailInput.value.trim()
+        })
+      });
+
+      if (res.status === 409) {
+        emailInput.classList.add('error');
+        emailErr.textContent = 'This email is already registered.';
+        emailErr.classList.add('show');
+        showToast('Email already exists.', 'error');
+        return;
+      }
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || 'Failed to add user');
+      }
+
+      const newUser = await res.json();
+      form.reset();
+
+      // Prepend new user to list
+      const oldEmpty = list.querySelector('.state-msg');
+      if (oldEmpty) list.removeChild(oldEmpty);
+      list.insertBefore(renderUser(newUser), list.firstChild);
+
+      const current = parseInt(countBadge.textContent) || 0;
+      const next = current + 1;
+      countBadge.textContent = `${next} user${next !== 1 ? 's' : ''}`;
+
+      showToast(`✓ ${newUser.name} added successfully`, 'success');
+      nameInput.focus();
+    } catch (err) {
+      showToast(err.message || 'Something went wrong', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>Add User`;
+    }
+  });
+
+  // ── Boot ──────────────────────────────────────────────────────────────────
+  loadUsers();
+</script>
+</body>
+</html>
